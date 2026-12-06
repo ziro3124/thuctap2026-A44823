@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo gợi ý sản phẩm</title>
+<style>
+:root{
+  --bg:#f3f5f9; --card:#fff; --ink:#1b2333; --muted:#667085; --line:#e3e8f0;
+  --brand:#2563eb; --brand-soft:#e8f0fe; --ok:#0f8a4b; --ok-soft:#e5f6ec; --warn:#b45309; --warn-soft:#fdf2e0;
+  --err:#b42318; --err-soft:#fdeceb; --tag:#eef2f7;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1420; --card:#171d2c; --ink:#e8ecf4; --muted:#98a2b6; --line:#2a3347;
+    --brand:#6b9bff; --brand-soft:#1b2a4d; --ok:#4cc58a; --ok-soft:#14301f; --warn:#f0b35a; --warn-soft:#3a2c12;
+    --err:#ff8a80; --err-soft:#3b1c1a; --tag:#222b3f;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel + .panel{margin-top:16px}
+form{display:grid;grid-template-columns:1.1fr 1.1fr 1fr auto;gap:12px;align-items:end}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+select,input[type=text],input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--brand);margin:8px 0 6px}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+button.go{padding:10px 18px;border:0;border-radius:10px;background:var(--brand);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.go:disabled{opacity:.6;cursor:progress}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.row2 .lbl{font-size:13px;color:var(--muted)}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--brand)}
+.chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.kpi .k{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:17px;font-weight:700;margin-top:4px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.basis{margin-top:14px;background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 25%,transparent);border-radius:12px;padding:12px 14px;font-size:14px}
+.basis .codes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.code{font:12px ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin:18px 0 10px}
+.head h2{font-size:16px;margin:0}
+.head .note{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:6px;min-width:0}
+.card.top{border-color:color-mix(in srgb,var(--brand) 55%,var(--line));background:linear-gradient(180deg,var(--brand-soft),var(--card) 55%)}
+.card .t{display:flex;justify-content:space-between;align-items:center}
+.rk{font-size:12px;font-weight:700;padding:2px 9px;border-radius:7px;background:var(--tag);color:var(--muted)}
+.card.top .rk{background:var(--brand);color:#fff}
+.price{font-size:13px;font-weight:700;color:var(--ok)}
+.item{font-size:18px;font-weight:700;letter-spacing:.01em;word-break:break-all}
+.grp{font-size:13px;color:var(--muted)}
+.nm{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.why{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.why span{font-size:12px;color:var(--ink);background:var(--tag);border-radius:6px;padding:2px 7px;width:fit-content;max-width:100%}
+.sz{margin-top:auto;display:flex;justify-content:space-between;gap:8px;align-items:flex-end;font-size:11.5px;color:var(--muted);padding-top:6px;border-top:1px dashed var(--line)}
+.sz .s{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fit{font-size:12px;font-weight:700;white-space:nowrap}
+.fit.ok{color:var(--ok)} .fit.off{color:var(--warn)} .fit.unknown{color:var(--muted);font-weight:500}
+.msg{padding:14px;border-radius:12px;margin-top:16px}
+.msg.err{background:var(--err-soft);color:var(--err)}
+.msg.load{color:var(--muted);text-align:center}
+.foot{margin-top:22px;text-align:center;font-size:12px;color:var(--muted)}
+.foot a{color:var(--brand)}
+@media (max-width:760px){
+  form{grid-template-columns:1fr} 
+  .kpis{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  .item{font-size:16px}
+  .chk{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Demo gợi ý sản phẩm</h1>
+  <p class="sub">Chuỗi bán lẻ thời trang trẻ em. Nhập mã khách thành viên để xem top sản phẩm mô hình đề xuất.</p>
+
+  <div class="panel">
+    <form id="f">
+      <div><label for="pick">Chọn nhanh một khách</label><select id="pick" aria-label="Chọn nhanh một khách"></select></div>
+      <div><label for="cid">…hoặc nhập mã khách</label>
+        <input type="text" id="cid" autocomplete="off" spellcheck="false" placeholder="C_xxxxxxxxxxxxxxxx"></div>
+      <div><label for="k">Số gợi ý: <b id="kv">10</b></label><input type="range" id="k" min="3" max="20" value="10"></div>
+      <button class="go" id="go" type="submit">Phân tích &amp; Gợi ý</button>
+    </form>
+    <div class="row2">
+      <span class="lbl">Kịch bản kiểm thử nhanh:</span>
+      <span id="chips" class="row2" style="margin:0"></span>
+      <label class="chk" style="text-transform:none;letter-spacing:0;font-weight:400;margin-bottom:0">
+        <input type="checkbox" id="sf" checked> Lọc size theo tuổi ước tính của bé</label>
+    </div>
+  </div>
+
+  <div id="out" aria-live="polite"></div>
+
+  <p class="foot">Đồ án thực tập chuyên ngành 2026 &nbsp;•&nbsp; Điểm xếp hạng chỉ dùng để so thứ tự, không phải xác suất mua
+    &nbsp;•&nbsp; Endpoint: <code>GET /recommend</code> &nbsp;•&nbsp; <a href="/docs" target="_blank" rel="noopener">Tài liệu API</a></p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = (v) => v == null ? "" : new Intl.NumberFormat("vi-VN").format(Math.round(v)) + "đ";
+const FIT = {ok: "✓ Khớp", off: "Lệch size", unknown: "Chưa rõ size"};
+
+function ageText(c) {
+  if (!c || c.age == null) return "Chưa suy luận được";
+  return `≈ ${Math.round(c.age)} tuổi` + (c.gender ? ` · ${esc(c.gender)}` : "");
+}
+
+function render(d) {
+  const b = d.basis, pers = d.segment.personalized;
+  let basis;
+  if (pers && b) {
+    const fav = b.favorite_groups.length ? ` (ưa chuộng: <b>${b.favorite_groups.map(esc).join("</b>, <b>")}</b>)` : "";
+    basis = `<b>Cơ sở gợi ý:</b> khách đã mua <b>${b.n_items}</b> mẫu sản phẩm qua <b>${b.n_invoices}</b> hóa đơn${fav}; lần mua gần nhất cách ${b.days_since_last != null ? Math.round(b.days_since_last) : "?"} ngày.`
+      + (b.recent_items.length ? `<div class="codes"><span class="lbl" style="font-size:12px;color:var(--muted)">Mẫu còn bán đã mua gần đây:</span>${b.recent_items.map(x => `<span class="code">${esc(x.item)}</span>`).join("")}</div>` : "");
+  } else {
+    basis = `<b>Cơ sở gợi ý:</b> mã này chưa có lịch sử mua trong dữ liệu huấn luyện, nên hệ thống trả về các mẫu đang bán chạy toàn chuỗi (nguồn dự phòng). Nếu bạn gõ tay, hãy kiểm tra lại mã.`;
+  }
+  const cards = d.items.map((x, n) => {
+    const sz = x.sizes.length ? x.sizes.join(", ")
+      : (x.age_range[0] != null ? `Hợp khoảng ${x.age_range[0]}–${x.age_range[1]} tuổi` : "Chưa có thông tin size");
+    return `<article class="card ${n < 3 ? "top" : ""}">
+      <div class="t"><span class="rk">Top #${x.rank}</span><span class="price">${money(x.price)}</span></div>
+      <div class="item">${esc(x.item)}</div>
+      <div class="grp">${esc(x.group)}</div>
+      ${x.name && x.name !== x.item ? `<div class="nm" title="${esc(x.name)}">${esc(x.name)}</div>` : ""}
+      ${x.reasons.length ? `<div class="why">${x.reasons.map(r => `<span>${esc(r)}</span>`).join("")}</div>` : ""}
+      <div class="sz"><span class="s" title="${esc(sz)}">${x.sizes.length ? "Size: " : ""}${esc(sz)}</span><span class="fit ${x.fit}">${FIT[x.fit]}</span></div>
+    </article>`;
+  }).join("");
+  $("out").innerHTML = `
+    <div class="panel" style="margin-top:16px">
+      <div class="kpis">
+        <div class="kpi"><div class="k">Phân khúc khách hàng</div><div class="v"><span class="badge ${pers ? "ok" : "warn"}">${esc(d.segment.label)}</span></div></div>
+        <div class="kpi"><div class="k">Mô hình suy luận</div><div class="v">${esc(d.model.label)}</div></div>
+        <div class="kpi"><div class="k">Độ tuổi bé suy luận</div><div class="v">${ageText(d.child)}</div></div>
+        <div class="kpi"><div class="k">Thời gian suy luận</div><div class="v">${d.latency_ms} ms</div></div>
+      </div>
+      <div class="basis">${basis}</div>
+      <div class="head"><h2>Danh sách sản phẩm đề xuất ưu tiên (Top-${d.items.length})</h2>
+        <span class="note">${d.size_filter ? "Đã loại các mẫu lệch size so với tuổi của bé" : "Không lọc size"}</span></div>
+      ${d.items.length ? `<div class="grid">${cards}</div>` : `<div class="msg err">Không còn mẫu nào hợp lệ sau khi lọc. Thử tắt lọc size.</div>`}
+      <p class="note" style="font-size:12px;color:var(--muted);margin:12px 0 0">Các nhãn trên thẻ mô tả tín hiệu mạnh của mẫu đó trong mô hình xếp hạng (độ giống mẫu đã mua, độ phổ biến, ngành hàng khách hay mua...), không phải bằng chứng nhân quả. Mã khách đã được che danh tính.</p>
+    </div>`;
+}
+
+const curId = () => $("cid").value.trim() || $("pick").value;
+
+async function run() {
+  const cid = curId();
+  if (!cid) return;
+  const k = parseInt($("k").value) || 10;
+  $("go").disabled = true;
+  $("out").innerHTML = `<div class="msg load">Đang phân tích…</div>`;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.id === cid));
+  try {
+    const q = new URLSearchParams({customer_id: cid, k, size_filter: $("sf").checked});
+    const r = await fetch("/demo/recommend?" + q);
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || ("Lỗi " + r.status));
+    render(await r.json());
+  } catch (e) {
+    $("out").innerHTML = `<div class="msg err"><b>Không lấy được gợi ý.</b> ${esc(e.message)}</div>`;
+  } finally { $("go").disabled = false; }
+}
+
+$("f").addEventListener("submit", (e) => { e.preventDefault(); run(); });
+$("pick").addEventListener("change", () => { $("cid").value = ""; run(); });
+$("k").addEventListener("input", () => { $("kv").textContent = $("k").value; });
+$("k").addEventListener("change", run);
+$("sf").addEventListener("change", run);
+
+(async function init() {
+  try {
+    const r = await fetch("/demo/samples");
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || ("Lỗi " + r.status));
+    const {samples, customers} = await r.json();
+    $("pick").innerHTML = customers.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    const choose = (id) => {                       // chọn trong danh sách nếu có, không thì điền vào ô nhập
+      if (customers.includes(id)) { $("pick").value = id; $("cid").value = ""; } else { $("cid").value = id; }
+    };
+    $("chips").innerHTML = samples.map(s => `<button type="button" class="chip" data-id="${esc(s.customer_id)}">${esc(s.label)}</button>`).join("");
+    $("chips").addEventListener("click", (e) => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      choose(b.dataset.id); run();
+    });
+    if (samples.length) { choose(samples[0].customer_id); run(); }
+  } catch (e) {
+    $("out").innerHTML = `<div class="msg err"><b>Chưa kết nối được mô hình.</b> ${esc(e.message)}</div>`;
+  }
+})();
+</script>
+</body>
+</html>
